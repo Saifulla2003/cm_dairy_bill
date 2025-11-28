@@ -1,0 +1,166 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title>CM DAIRY FARM</title>
+
+   
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: "Poppins", sans-serif;
+            background: linear-gradient(to bottom right, #e8f3ff, #ffffff);
+        }
+
+        .container {
+            max-width: 900px;
+            margin: auto;
+            padding: 40px 20px;
+            text-align: center;
+        }
+
+        .logo{
+      width:92px;height:92px;border-radius:50%;object-fit:cover;margin:0 auto;
+      box-shadow:0 8px 20px rgba(11,79,168,0.18);
+      border:4px solid #fff;
+        }
+        h1 {
+            color: #0b4fa8;
+            font-size: 36px;
+            font-weight: 600;
+            margin-bottom: 25px;
+            margin-top: 10px;
+            letter-spacing: 1px;
+            text-shadow: 1px 1px 2px #bcd6ff;
+        }
+
+        .subtitle {
+            color: #4a6fae;
+            font-size: 16px;
+            margin-bottom: 35px;
+        }
+
+        .card {
+            background: #ffffff;
+            border-radius: 20px;
+            padding: 30px 20px 35px;
+            box-shadow: 0 10px 25px rgba(0, 60, 150, 0.12);
+        }
+
+        .button-area {
+            margin-top: 20px;
+            display: flex;
+            justify-content: center;
+            gap: 25px;
+            flex-wrap: wrap;
+        }
+
+        .btn-custom {
+            background: #0b4fa8;
+            color: white;
+            padding: 16px 24px;
+            border-radius: 14px;
+            border: none;
+            font-size: 18px;
+            font-weight: 500;
+            cursor: pointer;
+            width: 230px;
+            transition: 0.25s;
+            box-shadow: 0 4px 10px rgba(11, 79, 168, 0.3);
+        }
+
+        .btn-custom:hover {
+            background: #093d82;
+            transform: translateY(-3px);
+            box-shadow: 0 7px 16px rgba(11, 79, 168, 0.45);
+        }
+
+        .footer {
+            margin-top: 40px;
+            font-size: 13px;
+            color: #888;
+        }
+
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 28px;
+            }
+
+            .logo {
+                width: 92px;
+            }
+
+            .btn-custom {
+                width: 80%;
+                font-size: 17px;
+            }
+
+            .card {
+                padding: 25px 15px 30px;
+            }
+        }
+
+        /* Mobile */
+        @media (max-width: 400px) {
+            .container {
+                padding: 30px 15px;
+            }
+
+            h1 {
+                font-size: 22px;
+            }
+
+            .subtitle {
+                font-size: 14px;
+                margin-bottom: 25px;
+            }
+
+            .logo {
+                width: 92px;
+            }
+
+            .btn-custom {
+                width: 90%;
+                font-size: 16px;
+                padding: 14px 16px;
+                border-radius: 12px;
+            }
+
+            .card {
+                padding: 20px 12px 25px;
+                border-radius: 18px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+
+       
+        <img class="logo" src="{% static 'farm/CMLOGO.jpg' %}" alt="CM Dairy Logo">
+
+       
+        <h1>CM DAIRY FARM</h1>
+        <p class="subtitle">Fresh Milk • Simple Billing • Smart Management</p>
+
+        <div class="card">
+            <div class="button-area">
+               <button class="btn-custom" onclick="window.location.href='{% url 'add_customer' %}'" class="btn">
+    Add Customer
+</button>
+
+                <button class="btn-custom" onclick="window.location.href='{% url 'view_customers' %}'">View Customers</button>
+            </div>
+        </div>
+
+        <p class="footer">© {{ now|default:"2025" }} CM Dairy Farm. All rights reserved.</p>
+    </div>
+</body>
+</html>

@@ -1,0 +1,272 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Edit Customer — CM Dairy Farm</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+
+  <style>
+    :root{
+      --blue:#0b4fa8;
+      --blue-dark:#093d82;
+      --muted:#6c7a93;
+      --card-bg:#ffffff;
+      --page-bg: linear-gradient(180deg,#e8f3ff,#ffffff);
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family:"Poppins",sans-serif;
+      background: var(--page-bg);
+      -webkit-font-smoothing:antialiased;
+      -moz-osx-font-smoothing:grayscale;
+      color:#223;
+    }
+
+    .wrap{
+      min-height:100vh;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding:24px;
+    }
+
+    .card{
+      width:100%;
+      max-width:760px;
+      background:var(--card-bg);
+      border-radius:16px;
+      box-shadow:0 12px 40px rgba(11,79,168,0.12);
+      padding:22px;
+      display:flex;
+      gap:20px;
+      align-items:stretch;
+    }
+
+   
+    .side{
+      width:320px;
+      padding:22px;
+      border-radius:12px;
+      background:linear-gradient(180deg, rgba(11,79,168,0.06), rgba(11,79,168,0.02));
+      text-align:center;
+      flex-shrink:0;
+      display:flex;
+      flex-direction:column;
+      justify-content:center;
+      gap:12px;
+    }
+    .logo{
+      width:92px;height:92px;border-radius:50%;object-fit:cover;margin:0 auto;
+      box-shadow:0 8px 20px rgba(11,79,168,0.18);
+      border:4px solid #fff;
+    }
+    .brand{
+      color:var(--blue);
+      font-weight:700;
+      font-size:20px;
+      margin-top:6px;
+    }
+    .lead{color:var(--muted); font-size:13px; margin-top:6px; line-height:1.4;}
+
+    /* form area */
+    .form-area{
+      flex:1;
+      padding:8px 6px;
+    }
+    h2{margin:6px 0 12px;color:var(--blue);font-size:20px}
+    form{display:flex;flex-direction:column;gap:12px}
+
+    .row{display:flex;gap:10px}
+    .col{flex:1}
+
+    label{display:block;font-size:13px;color:#445; margin-bottom:6px}
+    .form-control{
+      width:100%;
+      padding:12px 12px;
+      border-radius:10px;
+      border:1px solid #e6e9ef;
+      font-size:15px;
+      outline:none;
+      transition:box-shadow .18s ease, border-color .18s ease;
+      background:#fff;
+    }
+    .form-control:focus{
+      box-shadow:0 6px 18px rgba(11,79,168,0.08);
+      border-color:var(--blue)
+    }
+
+    .hint{font-size:12px;color:#8892a6;margin-top:6px}
+
+    .btn{
+      display:inline-block;
+      background:var(--blue);
+      color:#fff;
+      padding:12px 16px;
+      border-radius:12px;
+      border:none;
+      font-weight:600;
+      cursor:pointer;
+      box-shadow:0 8px 22px rgba(11,79,168,0.16);
+      transition:transform .15s ease, box-shadow .15s ease;
+      width:100%;
+      font-size:16px;
+    }
+    .btn:hover{transform:translateY(-3px);box-shadow:0 12px 30px rgba(11,79,168,0.2)}
+    .btn.secondary{
+      background:#fff;color:var(--blue);border:2px solid rgba(11,79,168,0.12);
+      box-shadow:none;font-weight:700;
+    }
+
+    /* error styling from form (server-side) */
+    .errorlist{color:#b00020;margin:0;padding:0;font-size:13px;list-style:none}
+    .field-error{border-color:#b00020 !important; box-shadow:0 6px 18px rgba(176,0,32,0.06) !important}
+
+    /* responsive */
+    @media (max-width:900px){
+      .card{flex-direction:column;max-width:520px;padding:18px}
+      .side{width:100%;order:0;padding:16px}
+      .form-area{order:1}
+    }
+    @media (max-width:400px){
+      .card{padding:14px;border-radius:12px}
+      .logo{width:78px;height:78px}
+      .brand{font-size:18px}
+      .form-control{padding:11px;font-size:14px}
+      .btn{font-size:15px;padding:12px}
+      .row{flex-direction:column;}
+    }
+
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <div class="side">
+        <img src="{% static 'farm/CMlogo.jpg' %}" alt="logo" class="logo">
+        <div class="brand">CM DAIRY FARM</div>
+        <div class="lead">Update details for customer <strong>{{ customer.name }}</strong> (#{{ customer.customer_number }}).</div>
+      </div>
+
+      <div class="form-area">
+        <h2>Edit Customer</h2>
+
+        <form method="post" novalidate>
+          {% csrf_token %}
+
+          {# customer_number #}
+          <div>
+            <label for="id_customer_number">Customer Number</label>
+            <div class="form-control" style="background-color: #f0f2f5; color: #6c7a93; cursor: not-allowed;">
+              {{ customer.customer_number }}
+            </div>
+            <input type="hidden" name="customer_number" value="{{ customer.customer_number }}">
+            <div class="hint">The customer number cannot be changed.</div>
+          </div>
+
+          {# name + phone row #}
+          <div class="row">
+            <div class="col">
+              <label for="id_name">Name</label>
+              {{ form.name }}
+              {% if form.name.errors %}<ul class="errorlist">{% for e in form.name.errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+            </div>
+            <div class="col">
+              <label for="id_phone">Phone</label>
+              {{ form.phone }}
+              {% if form.phone.errors %}<ul class="errorlist">{% for e in form.phone.errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+            </div>
+          </div>
+
+          {# location #}
+          <div>
+            <label for="id_location">Location</label>
+            {{ form.location }}
+            {% if form.location.errors %}<ul class="errorlist">{% for e in form.location.errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+          </div>
+
+          {# quantity of milk (dropdown + custom) #}
+          <div>
+            <label>Quantity (per day)</label>
+            {{ form.fixed_quantity }}
+            {% if form.fixed_quantity.errors %}<ul class="errorlist">{% for e in form.fixed_quantity.errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+
+            <div id="custom-qty-wrapper" style="margin-top:10px;">
+              {{ form.custom_quantity }}
+              {% if form.custom_quantity.errors %}<ul class="errorlist">{% for e in form.custom_quantity.errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+              <div class="hint">If you choose "Custom", enter quantity in ml (e.g. 1200).</div>
+            </div>
+          </div>
+
+          <div style="margin-top:8px;display:flex;gap:10px;">
+            <button type="submit" class="btn">Save Changes</button>
+            <a href="{% url 'view_customers' %}" class="btn secondary" style="display:inline-flex;align-items:center;justify-content:center;text-decoration:none;">Cancel</a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    
+    document.addEventListener('DOMContentLoaded', function(){
+      const errorLists = document.querySelectorAll('.errorlist');
+      errorLists.forEach(list=>{
+        const input = list.closest('div').querySelector('.form-control');
+        if(input) input.classList.add('field-error');
+      });
+
+     
+
+      const fixedSelect = document.getElementById('id_fixed_quantity');
+      const customInput = document.getElementById('id_custom_quantity');
+      const wrapper = document.getElementById('custom-qty-wrapper');
+
+    
+      function updateCustomFieldVisibility() {
+        if (!fixedSelect || !customInput || !wrapper) return;
+
+        if (fixedSelect.value === 'custom') {
+          wrapper.style.opacity = '1';
+          customInput.disabled = false;
+        } else {
+         
+          if (event && event.type === 'change') {
+            customInput.value = '';
+          }
+          customInput.disabled = true;
+          wrapper.style.opacity = '0.6';
+        }
+      }
+
+    
+      function initializeForm() {
+        if (!fixedSelect || !customInput) return;
+
+        const customerQuantity = "{{ customer.quantity_of_milk }}";
+        const standardOptions = Array.from(fixedSelect.options).map(opt => opt.value);
+
+      
+        if (standardOptions.includes(customerQuantity)) {
+          fixedSelect.value = customerQuantity;
+        } else {
+       
+          fixedSelect.value = 'custom';
+          customInput.value = customerQuantity;
+        }
+
+        
+        updateCustomFieldVisibility();
+
+      
+        fixedSelect.addEventListener('change', updateCustomFieldVisibility);
+      }
+
+      
+      initializeForm();
+    });
+  </script>
+</body>
+</html>

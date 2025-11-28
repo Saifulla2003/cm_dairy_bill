@@ -1,0 +1,433 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ customer.name }} — Attendance</title>
+
+  <style>
+    :root {
+      --bg-top: #ff6a3d;
+      --bg-bottom: #ffe0c9;
+      --card-bg: #ffffff;
+      --blue: #0b4fa8;
+      --muted: #7e8698;
+      --present: #19b36b;
+      --absent: #e53935;
+      --unmarked: #c0cad8;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: linear-gradient(180deg, var(--bg-top), var(--bg-bottom));
+      display: flex;
+      justify-content: center;
+    }
+
+    .shell {
+      max-width: 400px;
+      width: 100%;
+      min-height: 100vh;
+      background: linear-gradient(180deg, #e8f3ff, #ffffff);
+      box-shadow: 0 8px 30px rgba(0,0,0,0.18);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .top-bar {
+      background: var(--bg-top);
+      color: #fff;
+      padding: 14px 16px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .top-title {
+      font-size: 1.05rem;
+      font-weight: 600;
+    }
+    .top-month {
+      font-size: 0.8rem;
+      opacity: 0.9;
+    }
+
+    .content {
+      padding: 10px 14px 16px;
+      flex: 1;
+      overflow-y: auto;
+    }
+
+    .customer-card {
+      border-radius: 16px;
+      background: var(--card-bg);
+      padding: 14px 14px 10px;
+      box-shadow: 0 8px 24px rgba(11, 79, 168, 0.16);
+      margin-bottom: 10px;
+    }
+    .customer-name {
+      font-weight: 700;
+      color: var(--blue);
+      font-size: 1rem;
+      margin-bottom: 4px;
+    }
+    .customer-meta {
+      font-size: 0.82rem;
+      color: var(--muted);
+      line-height: 1.4;
+    }
+
+    .month-header {
+      text-align: center;
+      margin: 8px 0 4px;
+    }
+    .month-text {
+      font-size: 0.98rem;
+      font-weight: 600;
+      color: #2d3348;
+    }
+    .month-sub {
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+
+    .calendar-card {
+      margin-top: 6px;
+      border-radius: 16px;
+      background: var(--card-bg);
+      padding: 10px 8px 12px;
+      box-shadow: 0 6px 18px rgba(11,79,168,0.12);
+    }
+
+    .cal-head {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      text-align: center;
+      font-size: 0.7rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 4px;
+    }
+
+    .day-cell {
+      min-height: 46px;
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    .day-inner {
+      height: 100%;
+      border-radius: 12px;
+      padding: 4px 2px 2px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      background: #f7f9ff;
+      transition: background 0.15s ease, transform 0.1s ease, box-shadow 0.1s ease, opacity 0.15s ease;
+    }
+
+    .day-inner.present {
+      background: #f0fff7;
+    }
+
+    .day-inner.absent {
+      background: #fff5f5;
+      opacity: 0.55;
+    }
+
+    .day-number {
+      font-size: 0.78rem;
+      font-weight: 500;
+      color: #333a4f;
+    }
+
+    .day-number.absent {
+      text-decoration: line-through;
+      color: var(--absent);
+    }
+
+    .status-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      margin-top: 2px;
+    }
+    .dot-present { background: var(--present); }
+    .dot-absent { background: var(--absent); }
+    .dot-unmarked { background: var(--unmarked); }
+
+    .toggle-form {
+      margin-top: 2px;
+    }
+
+    .toggle-btn {
+      border-radius: 999px;
+      border: 1px solid transparent;
+      font-size: 0.7rem;
+      padding: 2px 6px;
+      background: #ffffff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .toggle-btn.present {
+      border-color: var(--present);
+      color: var(--present);
+    }
+    .toggle-btn.absent {
+      border-color: var(--absent);
+      color: var(--absent);
+    }
+    .toggle-btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .outside-month .day-inner {
+      background: transparent;
+      opacity: 0.15;
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 8px;
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .legend-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+    }
+
+    .summary-card {
+      margin-top: 10px;
+      border-radius: 16px;
+      background: var(--card-bg);
+      padding: 10px 14px;
+      box-shadow: 0 6px 16px rgba(0,0,0,0.06);
+      font-size: 0.8rem;
+      color: #373f55;
+    }
+    .summary-title {
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+    .amount-row {
+      margin-top: 4px;
+      padding-top: 4px;
+      border-top: 1px dashed #d0d6e4;
+      font-weight: 600;
+      color: var(--blue);
+    }
+
+    @media (max-width: 420px) {
+      .content {
+        padding-inline: 10px;
+      }
+      .calendar-card {
+        padding-inline: 6px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+   
+    <div class="top-bar">
+      <div class="top-title">Attendance</div>
+      <div class="top-month">{{ month_name }} {{ year }}</div>
+    </div>
+
+    <div class="content">
+      
+      <div class="customer-card">
+        <div class="customer-name">{{ customer.name }}</div>
+        <div class="customer-meta">
+          <div>Customer # {{ customer.customer_number }}</div>
+          <div>Phone: {{ customer.phone }}</div>
+          <div>Location: {{ customer.location }}</div>
+          <div>Milk / day: {{ customer.quantity_of_milk }} ml</div>
+        </div>
+      </div>
+
+   
+      <div class="month-header">
+        <div class="month-text">{{ month_name }} {{ year }}</div>
+        <div class="month-sub">
+          Till today ({{ today|date:"d M Y" }}).
+        </div>
+      </div>
+
+     
+      <div class="calendar-card">
+        <div class="cal-head">
+          <div>Sun</div>
+          <div>Mon</div>
+          <div>Tue</div>
+          <div>Wed</div>
+          <div>Thu</div>
+          <div>Fri</div>
+          <div>Sat</div>
+        </div>
+
+        <div class="cal-grid">
+          {% for week in grid %}
+            {% for cell in week %}
+              {% if not cell.in_month %}
+                <div class="day-cell outside-month">
+                  <div class="day-inner"></div>
+                </div>
+              {% else %}
+                {% with status=cell.status %}
+                  {% if cell.date > today %}
+                    {# Future days: show disabled #}
+                    <div class="day-cell">
+                      <div class="day-inner">
+                        <div class="day-number">{{ cell.date.day }}</div>
+                        <div class="status-dot dot-unmarked"></div>
+                        <button class="toggle-btn" disabled>✓</button>
+                      </div>
+                    </div>
+                  {% else %}
+                    <div class="day-cell">
+                      <div class="day-inner
+                          {% if status == 1 %}present{% elif status == 0 %}absent{% endif %}">
+                        <div class="day-number {% if status == 0 %}absent{% endif %}">
+                          {{ cell.date.day }}
+                        </div>
+
+                        {% if status == 1 %}
+                          <div class="status-dot dot-present"></div>
+                        {% elif status == 0 %}
+                          <div class="status-dot dot-absent"></div>
+                        {% else %}
+                          <div class="status-dot dot-unmarked"></div>
+                        {% endif %}
+
+                        <form method="post" class="toggle-form">
+                          {% csrf_token %}
+                          <input type="hidden" name="day" value="{{ cell.date.day }}">
+                          <button type="submit"
+                                  class="toggle-btn {% if status == 0 %}absent{% else %}present{% endif %}">
+                            {% if status == 0 %}✖{% else %}✓{% endif %}
+                          </button>
+                        </form>
+                      </div>
+                    </div>
+                  {% endif %}
+                {% endwith %}
+              {% endif %}
+            {% endfor %}
+          {% endfor %}
+        </div>
+
+        
+        <div class="legend">
+          <div class="legend-item">
+            <span class="legend-dot" style="background:var(--present);"></span> Present
+          </div>
+          <!-- <div class="legend-item">
+            <span class="legend-dot" style="background:var(--absent);"></span> Absent -->
+          <!-- </div> -->
+          <div class="legend-item">
+            <span class="legend-dot" style="background:var(--unmarked);"></span> Not Marked / Future
+          </div>
+        </div>
+      </div>
+
+      
+      <div class="summary-card">
+        <div class="summary-title">Attendance Summary (till today)</div>
+        <div>Total days counted: {{ total_days }}</div>
+        <div>Days Present: {{ present_days }}</div>
+        <div>Days Absent: {{ absent_days }}</div>
+        <div class="amount-row">
+          Price per ml: ₹{{ price_per_litre }} &nbsp;|&nbsp;
+          Amount till today: ₹{{ amount_till_today|floatformat:2 }}
+        </div>
+        <div style="padding: 14px; text-align: center;">
+    <a href="#" id="sendBillBtn"
+       style="
+         display:inline-block;
+         background:#0b4fa8;
+         color:#fff;
+         padding:12px 18px;
+         border-radius:12px;
+         font-weight:600;
+         text-decoration:none;
+         width:100%;
+         max-width:320px;
+       ">
+       📩 Send Bill via WhatsApp
+    </a>
+</div>
+      </div>
+    </div>
+  </div>
+  
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const btn = document.getElementById("sendBillBtn");
+
+    btn.addEventListener("click", function (e) {
+        e.preventDefault();
+
+        
+        const name = "{{ customer.name }}";
+        const number = "{{ customer.phone }}";
+        const custNo = "{{ customer.customer_number }}";
+        const qty = "{{ customer.quantity_of_milk }}";
+        const present = "{{ present_days }}";
+        const totalDays = "{{ total_days }}";
+        const rate = "{{ price_per_litre }}";
+        const amount = "{{ amount_till_today|floatformat:2 }}";
+
+        const totalLitres = (qty / 1000 * present).toFixed(2);
+
+        
+        const message =
+`CM DAIRY FARM 🐄
+--------------------
+
+Customer: ${name}
+Customer No: ${custNo}
+
+Milk per day: ${qty} ml
+Present days: ${present}
+Total milk: ${totalLitres} litres
+Rate: ₹${rate*1000} per litre
+
+Amount till today: ₹${amount}
+
+Thank you!`;
+
+        // Encode for URL
+        const encoded = encodeURIComponent(message);
+
+        // Open WhatsApp
+        window.location.href = `https://wa.me/${number}/?text=${encoded}`;
+    });
+});
+</script>
+</body>
+</html>
